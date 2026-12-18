@@ -3,7 +3,7 @@ local fs = require("@luauxtx/system/fs")
 local task = require("@luauxtx/async/task")
 local support = require("./support")
 local content = gui.state(
-    "Welcome to XTGUI.\n\nUnicode: café — 日本語 — 👩‍💻\n\nTry selection, Ctrl/Cmd+A, C, V, Z, and Shift+Z.\nClipboard defaults to this process; see the clipboard provider documentation.\n"
+    "Welcome to XTGUI.\n\nUnicode: café — 日本語 — 👩‍💻\n\nTry selection, Ctrl/Cmd+A, C, X, V, Z, and Shift+Z.\nTry copying text from another app with a clipboard-enabled runtime.\n"
 )
 local path = gui.state("")
 local status = gui.state("Untitled document")

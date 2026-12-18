@@ -1,5 +1,6 @@
 local U = require("./Unicode")
 local Text = require("../rendering/TextLayout")
+local Backend = require("../rendering/Backend")
 local Editor = {}
 Editor.__index = Editor
 local sessionClipboard = ""
@@ -114,6 +115,24 @@ function Editor:word(index, direction)
 end
 function Editor:clipboard(app, write)
     local provider = app.options.clipboard
+    -- Windowless apps and older runtimes keep the session clipboard.
+    -- Never paste stale session data after a native clipboard failure.
+    if provider == nil and app.window then
+        local gfx = Backend.native()
+        if gfx.getClipboardText and gfx.setClipboardText then
+            if write ~= nil then
+                if pcall(gfx.setClipboardText, write) then
+                    return write
+                end
+            else
+                local ok, text = pcall(gfx.getClipboardText)
+                if ok then
+                    return text
+                end
+            end
+            return nil
+        end
+    end
     if write ~= nil then
         assert(type(write) == "string", "XTGUI clipboard contents must be a string")
         if provider then
@@ -152,14 +171,19 @@ function Editor:key(key, mods, layout, options, app)
         self.anchor = 0
         self.caret = #self.parts
     elseif command and (lower == "c" or lower == "x") then
-        if not options.password then
-            self:clipboard(app, self:selection())
-        end
-        if lower == "x" and not options.password then
-            changed = self:replace("", options)
+        if not options.password and self.caret ~= self.anchor then
+            local copied = self:clipboard(app, self:selection())
+            if lower == "x" and copied ~= nil then
+                changed = self:replace("", options)
+            end
         end
     elseif command and lower == "v" then
-        changed = self:replace(self:clipboard(app), options)
+        if not options.readOnly then
+            local text = self:clipboard(app)
+            if text and text ~= "" then
+                changed = self:replace(text, options)
+            end
+        end
     elseif command and lower == "z" then
         if not options.readOnly then
             changed = self:undo(mods.shift)

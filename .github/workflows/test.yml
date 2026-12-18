@@ -22,8 +22,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: MINTILER-DEV/LuauXTX
-          ref: f42d4926cbd305fe9bc13c4b538e39d806ae5f66
+          repository: LuauXTX/LuauXTX
+          ref: b68ba4da6b314e8106c9d86038a2af23434282d2
           path: local/runtime
           token: ${{ secrets.XTGUI_DEPENDENCIES_TOKEN || github.token }}
           persist-credentials: false

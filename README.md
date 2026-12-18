@@ -178,8 +178,9 @@ For offline/private development, add `--xtest ../xtest` to use that explicitly
 trusted Git checkout in an isolated test project. No user registry, PATH, global
 packages or caches are changed. See [validation and CI](docs/validation.md).
 
-Clipboard defaults to process-local storage; optional synchronous providers can
-bridge a host clipboard. Native gfx has no OS clipboard API. `app:getSemantics()`
+Windowed controls use the OS text clipboard when supported by the runtime.
+Use `clipboard = false` for session-only text or pass a custom provider.
+Headless controls and older runtimes retain session storage. `app:getSemantics()`
 provides a framework accessibility tree, with password values excluded; the
 backend has no native accessibility bridge, so screen-reader support is not
 claimed. Child clipping is rectangular; layered shadows approximate blur. Editing

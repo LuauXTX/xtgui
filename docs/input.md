@@ -101,10 +101,15 @@ application code still owns the actual value and should avoid logging it.
 
 ## Clipboard and IME limits
 
-Native gfx exposes composition and candidate positioning, but **no operating
-system clipboard**. XTGUI's default clipboard is shared within the current
-process. It supports copy/cut/paste between XTGUI controls without shell commands.
-An embedding host may supply a synchronous provider:
+Windowed controls call `gfx.getClipboardText()` and `gfx.setClipboardText(text)`
+when available. Ctrl/Cmd+C, X and V share text with other applications without
+shell commands or FFI. Password fields never copy or cut. An unavailable
+clipboard leaves the selection intact. A paste with empty or non-text contents
+does nothing. Clipboard text may be visible to other applications.
+
+Pass `clipboard = false` to `gui.createApp` for session-only storage. Headless
+apps and runtimes without the native methods use that storage by default.
+An explicit synchronous provider always takes precedence.
 
 ```luau
 local app=gui.createApp({clipboard={
@@ -113,10 +118,8 @@ local app=gui.createApp({clipboard={
 }})
 ```
 
-`hostClipboard` above is an application-owned integration, not an XTGUI/global
-builtin. Reads must return valid UTF-8 strings. XTGUI does not invoke external
-clipboard commands. Native read/write clipboard functions would be needed for a
-portable default OS clipboard implementation.
+`hostClipboard` in this example is supplied by the application. Reads must
+return valid UTF-8 strings.
 
 Focused editable controls enable native IME and position its candidate region at
 the logical caret transformed into the window. Preedit is temporary, shown with

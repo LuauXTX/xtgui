@@ -65,6 +65,72 @@ return function(t)
         checked:dispose()
         value:dispose()
     end)
+    t.test("native clipboard shortcuts respect ownership, errors and provider overrides", function()
+        local Backend = require("../src/rendering/Backend")
+        local Editor = require("../src/input/TextEditing")
+        local original = Backend.native
+        local gfx = {}
+        local system, custom = "", ""
+        local reads, writes = 0, 0
+        function gfx.getClipboardText()
+            reads += 1
+            return system
+        end
+        function gfx.setClipboardText(text)
+            writes += 1
+            system = text
+        end
+        Backend.native = function()
+            return gfx
+        end
+        local ok, err = pcall(function()
+            local app = { options = {}, window = {} }
+            local editor = Editor.new("雪🌍", true)
+            local function command(key, options)
+                editor:key(key, { super = true }, nil, options or {}, app)
+            end
+            command("c")
+            command("a")
+            command("x", { password = true })
+            assert(writes == 0 and editor.text == "雪🌍")
+            command("c")
+            assert(system == "雪🌍")
+            command("x")
+            assert(editor.text == "" and system == "雪🌍")
+            system = "new\r\ntext"
+            command("v")
+            assert(reads == 1 and editor.text == "new\ntext")
+            command("a")
+            command("v", { readOnly = true })
+            assert(reads == 1)
+            system = nil
+            command("v")
+            assert(editor.text == "new\ntext")
+            gfx.setClipboardText = function() error("busy") end
+            gfx.getClipboardText = function() error("busy") end
+            command("x")
+            command("v")
+            assert(editor.text == "new\ntext")
+            app.options.clipboard = {
+                get = function() return custom end,
+                set = function(value) custom = value end,
+            }
+            command("x")
+            assert(editor.text == "" and custom == "new\ntext")
+            command("v")
+            assert(editor.text == custom)
+            app.options.clipboard = false
+            command("a")
+            command("x")
+            assert(editor.text == "")
+            app.options.clipboard = nil
+            gfx = {}
+            command("v")
+            assert(editor.text == custom)
+        end)
+        Backend.native = original
+        assert(ok, err)
+    end)
     t.test("Unicode input, clipboard, undo, composition and caret", function()
         local app = gui.createApp()
         local text = gui.state("")

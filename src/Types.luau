@@ -2243,7 +2243,7 @@ export type AppOptions = {
     vsync: boolean?,
     captureSensitivity: number?,
     fontFiles: { [string]: string | { [string | number]: string } }?,
-    clipboard: { get: () -> string, set: (string) -> () }?,
+    clipboard: ({ get: () -> string, set: (string) -> () } | false)?,
     onReady: ((App) -> ())?,
     onFrame: ((number, App) -> ())?,
     onResize: ((any, App) -> ())?,

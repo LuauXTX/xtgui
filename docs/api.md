@@ -26,7 +26,7 @@ the flattened declarations in `src/Types.luau`.
 | `theme` | global default (`"dark"`) | `"light"`, `"dark"`, or an inherited definition. |
 | `resizable`, `visible`, `vsync` | `true` | Native window options. Hidden windows may receive no frames. |
 | `fontFiles` | none | Family -> path, or family -> weight -> path. |
-| `clipboard` | session clipboard | Synchronous `{get=function()->string, set=function(text)}` provider. |
+| `clipboard` | OS text clipboard in supported windows | Pass `false` for session-only storage or a synchronous `{get=function()->string, set=function(text)}` provider. |
 | `captureSensitivity` | `1` | Raw device-unit -> logical movement multiplier during locked capture. |
 | `onReady(app)` | none | First native frame, after the native window is ready. |
 | `onFrame(dt, app)` | none | After a completed frame; synchronous. |

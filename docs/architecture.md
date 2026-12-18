@@ -103,9 +103,9 @@ resource limits. Window creation is event-driven; do not repeatedly call run.
   layers rather than Gaussian blur. No filters or CSS effects are implied.
 * Native font-name/weight selection is unavailable. Use explicit font file mappings.
   Default system sans-serif is weight 400. No fonts/images are bundled or fetched.
-* Clipboard is process-local unless a host provider is supplied. Native OS
-  clipboard and native accessibility APIs are missing. Framework semantics are
-  exposed, with no screen-reader claim.
+* Windowed text controls use the native gfx clipboard. Headless controls and
+  older runtimes retain session storage. Applications can override either.
+  Framework semantics are exposed without a native accessibility bridge.
 * Editing segments common Unicode grapheme forms and converts IME byte offsets,
   but lacks complete UAX #29 and visual bidirectional caret navigation. It targets
   small UTF-8 documents. Actual OS IME behavior needs platform/input-method testing.
